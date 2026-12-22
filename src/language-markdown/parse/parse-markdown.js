@@ -12,6 +12,20 @@ import {
   liquidSyntax,
 } from "./micromark/micromark-extension-liquid.js";
 
+// `mdast-util-from-markdown` decodes character references in reference
+// labels, but we want to print the original label to keep references valid.
+const preserveRawLabelExtension = {
+  afterExit(token) {
+    if (token.type === "definitionLabelString") {
+      this.stack.at(-1).label = this.sliceSerialize(token);
+    } else if (token.type === "labelText") {
+      this.stack.at(-2).label = this.sliceSerialize(token);
+    } else if (token.type === "referenceString") {
+      this.stack.at(-1).label = this.sliceSerialize(token);
+    }
+  },
+};
+
 let markdownParseOptions;
 function getMarkdownParseOptions() {
   return (markdownParseOptions ??= {
@@ -32,6 +46,7 @@ function getMarkdownParseOptions() {
       mathFromMarkdown(),
       wikiLinkFromMarkdown(),
       liquidFromMarkdown(),
+      preserveRawLabelExtension,
     ],
   });
 }

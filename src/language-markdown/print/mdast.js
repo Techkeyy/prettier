@@ -434,15 +434,11 @@ function printTitle(title, options, printSpace = true) {
   return title;
 }
 
-function printLinkReference(node, options) {
+function printLinkReference(node) {
   // `remark-parse` lowercase the `label` as `identifier`, we don't want do that
   // https://github.com/remarkjs/remark/blob/daddcb463af2d5b2115496c395d0571c0ff87d15/packages/remark-parse/lib/tokenize/reference.js
   const label = collapseWhiteSpace(node.label);
-  if (options?.parser === "mdx") {
-    return `[${label}]`;
-  }
-  const name = label.replaceAll(/[\\[\]]/g, (s) => `\\${s}`);
-  return `[${name}]`;
+  return `[${label}]`;
 }
 
 function printFootnoteReference(node) {
