@@ -12,10 +12,12 @@ function printTable(path, options, print) {
   const { node } = path;
 
   const columnMaxWidths = [];
+  const rowNodes = [];
   // { [rowIndex: number]: { [columnIndex: number]: {text: string, width: number} } }
   const contents = path.map(
-    () =>
-      path.map(({ index: columnIndex }) => {
+    ({ node: rowNode }, rowIndex) => {
+      rowNodes[rowIndex] = rowNode;
+      return path.map(({ index: columnIndex }) => {
         const text = printDocToString(print(), {
           ...options,
           printWidth: Number.POSITIVE_INFINITY,
@@ -27,28 +29,48 @@ function printTable(path, options, print) {
           width,
         );
         return { text, width };
-      }, "children"),
+      }, "children");
+    },
     "children",
   );
 
+  const isFirstNode = path.parent.type === "root" && path.isFirst;
+  const hasAddedCells = contents.some((columns, rowIndex) =>
+    didAddCells(columns, rowNodes[rowIndex]),
+  );
+  const prefix = options.originalText.slice(0, node.position.start.offset);
+  const leadingBlankLine =
+    isFirstNode &&
+    ((hasAddedCells && !options.originalText.endsWith("\n")) ||
+      prefix === "\n" ||
+      prefix === "\r\n")
+      ? hardlineWithoutBreakParent
+      : "";
+
   const alignedTable = printTableContents(/* isCompact */ false);
   if (options.proseWrap !== "never") {
-    return [breakParent, alignedTable];
+    return [leadingBlankLine, breakParent, alignedTable];
   }
 
   // Only if the --prose-wrap never is set and it exceeds the print width.
   const compactTable = printTableContents(/* isCompact */ true);
-  return [breakParent, group(ifBreak(compactTable, alignedTable))];
+  return [
+    leadingBlankLine,
+    breakParent,
+    group(ifBreak(compactTable, alignedTable)),
+  ];
 
   function printTableContents(isCompact) {
     return join(
       hardlineWithoutBreakParent,
       [
-        printRow(contents[0], isCompact),
+        printRow(contents[0], isCompact, rowNodes[0]),
         printAlign(isCompact),
         ...contents
           .slice(1)
-          .map((rowContents) => printRow(rowContents, isCompact)),
+          .map((rowContents, index) =>
+            printRow(rowContents, isCompact, rowNodes[index + 1]),
+          ),
       ].map((columns) => `| ${columns.join(" | ")} |`),
     );
   }
@@ -70,7 +92,24 @@ function printTable(path, options, print) {
       .filter((x) => x !== null);
   }
 
-  function printRow(columns, isCompact) {
+  function didAddCells(columns, rowNode) {
+    return (
+      columns.length > 1 &&
+      columns.length < contents[0].length &&
+      !options.originalText
+        .slice(rowNode.position.start.offset, rowNode.position.end.offset)
+        .trimEnd()
+        .endsWith("|")
+    );
+  }
+
+  function printRow(rowColumns, isCompact, rowNode) {
+    const columns = [...rowColumns];
+    if (didAddCells(columns, rowNode)) {
+      while (columns.length < contents[0].length) {
+        columns.push({ text: "", width: 0 });
+      }
+    }
     return columns.map(({ text, width }, columnIndex) => {
       if (isCompact) {
         return text;
