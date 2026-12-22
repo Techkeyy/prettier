@@ -45,8 +45,23 @@ function printCallExpression(path, options, print) {
   const isTemplateLiteralSingleArg =
     args.length === 1 && isTemplateOnItsOwnLine(args[0], options.originalText);
 
+  const isDynamicImportLike =
+    node.type === "ImportExpression" ||
+    isImportType(node) ||
+    isExternalModuleReference(node);
+
+  const shouldPrintMemberChain =
+    !isDynamicImportLike &&
+    !isNewExpression &&
+    isMemberish(node.callee) &&
+    !path.call(
+      () => needsParentheses(path, options),
+      "callee",
+      ...(node.callee.type === "ChainExpression" ? ["expression"] : []),
+    );
+
   if (
-    isTemplateLiteralSingleArg ||
+    (isTemplateLiteralSingleArg && !shouldPrintMemberChain) ||
     // Don't break simple `import()` with long module name
     isSimpleModuleImport(path) ||
     // Dangling comments are not handled, all these special cases should have arguments #9668
@@ -74,23 +89,9 @@ function printCallExpression(path, options, print) {
     }
   }
 
-  const isDynamicImportLike =
-    node.type === "ImportExpression" ||
-    isImportType(node) ||
-    isExternalModuleReference(node);
-
   // We detect calls on member lookups and possibly print them in a
   // special chain format. See `printMemberChain` for more info.
-  if (
-    !isDynamicImportLike &&
-    !isNewExpression &&
-    isMemberish(node.callee) &&
-    !path.call(
-      () => needsParentheses(path, options),
-      "callee",
-      ...(node.callee.type === "ChainExpression" ? ["expression"] : []),
-    )
-  ) {
+  if (shouldPrintMemberChain) {
     return printMemberChain(path, options, print);
   }
 

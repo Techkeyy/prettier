@@ -1,0 +1,26 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`input.js - {"trailingComma":"es5"} format 1`] = `
+====================================options=====================================
+parsers: ["babel"]
+trailingComma: "es5"
+                                                      printWidth: 80 (default) |
+=====================================input======================================
+      expect(() => normalizeOptions({ al: true })).foo().baz().bar( )
+        .toThrowErrorMatchingInlineSnapshot(\`
+        "@babel/preset-flow: 'al' is not a valid top-level option.
+        - Did you mean 'all'?"
+      \`)
+
+=====================================output=====================================
+expect(() => normalizeOptions({ al: true }))
+  .foo()
+  .baz()
+  .bar()
+  .toThrowErrorMatchingInlineSnapshot(\`
+        "@babel/preset-flow: 'al' is not a valid top-level option.
+        - Did you mean 'all'?"
+      \`);
+
+================================================================================
+`;
