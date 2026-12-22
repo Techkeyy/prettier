@@ -20,6 +20,7 @@ import { locEnd, locStart } from "./loc.js";
 import { massageAstNode } from "./massage-ast/index.js";
 import {
   hasPrettierIgnore,
+  isGlimmerComponent,
   isPlainTextStyleOrScriptElement,
   isVoidElement,
   isWhitespaceNode,
@@ -42,7 +43,14 @@ function print(path, options, print) {
     case "Block":
     case "Program":
     case "Template":
-      return group(path.map(print, "body"));
+      return [
+        group(path.map(print, "body")),
+        node.type === "Template" &&
+        !path.parent &&
+        shouldPrintTrailingNewline(options)
+          ? hardline
+          : "",
+      ];
 
     case "ElementNode": {
       const isWhitespaceSensitive =
@@ -52,7 +60,7 @@ function print(path, options, print) {
         !isWhitespaceSensitive && path.previous?.type === "ElementNode"
           ? softline
           : "",
-        group([printStartingTag(path, print)]),
+        group([printStartingTag(path, options, print)]),
       ];
 
       if (isVoidElement(node)) {
@@ -430,7 +438,7 @@ function sortByLoc(a, b) {
   return locStart(a) - locStart(b);
 }
 
-function printStartingTag(path, print) {
+function printStartingTag(path, options, print) {
   const { node } = path;
 
   const types = ["attributes", "modifiers", "comments"].filter((property) =>
@@ -449,15 +457,50 @@ function printStartingTag(path, print) {
     attributes.push(line, printBlockParams(node));
   }
 
-  return ["<", node.tag, indent(attributes), printStartingTagEndMarker(node)];
+  return [
+    "<",
+    node.tag,
+    indent(attributes),
+    printStartingTagEndMarker(node, options),
+  ];
 }
 
-function printStartingTagEndMarker(node) {
+function printStartingTagEndMarker(node, options) {
+  const shouldPrintOnSameLine =
+    options.bracketSameLine ||
+    isSelfClosingComponentWithEndMarkerOnSameLine(node, options);
+
   if (isVoidElement(node)) {
-    return ifBreak([softline, "/>"], [" />", softline]);
+    return shouldPrintOnSameLine
+      ? " />"
+      : ifBreak([softline, "/>"], [" />", softline]);
   }
 
-  return ifBreak([softline, ">"], ">");
+  return shouldPrintOnSameLine ? ">" : ifBreak([softline, ">"], ">");
+}
+
+function isSelfClosingComponentWithEndMarkerOnSameLine(node, options) {
+  if (node.selfClosing !== true || !isGlimmerComponent(node)) {
+    return false;
+  }
+
+  const text = options.originalText.slice(locStart(node), locEnd(node));
+  const lastLineBreakIndex = Math.max(
+    text.lastIndexOf("\n"),
+    text.lastIndexOf("\r"),
+  );
+
+  if (lastLineBreakIndex === -1) {
+    return false;
+  }
+
+  return /[^\s>/][^\n>]*\/>\s*$/.test(text.slice(lastLineBreakIndex + 1));
+}
+
+function shouldPrintTrailingNewline(options) {
+  return /<[A-Z][\w.-]*[ \t]*\n(?:[^>\n]*\n)*[^\n>]*[^\s>/][^\n>]*\/>/.test(
+    options.originalText,
+  );
 }
 
 /* MustacheStatement print helpers */
