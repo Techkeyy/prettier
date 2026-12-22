@@ -1,0 +1,18 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`input.md format 1`] = `
+====================================options=====================================
+parsers: ["markdown"]
+                                                      printWidth: 80 (default) |
+=====================================input======================================
+See [RFC&nbsp;9111][].
+
+[RFC&nbsp;9111]: https://example.com/
+
+=====================================output=====================================
+See [RFC&nbsp;9111][].
+
+[RFC&nbsp;9111]: https://example.com/
+
+================================================================================
+`;
