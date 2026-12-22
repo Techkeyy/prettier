@@ -9,6 +9,7 @@ import parseMediaQuery from "./parse/parse-media-query.js";
 import parseSelector from "./parse/parse-selector.js";
 import parseValue from "./parse/parse-value.js";
 import { hasIgnorePragma, hasPragma } from "./pragma.js";
+import { isTemplatePlaceholderNode } from "./utilities/index.js";
 import isModuleRuleName from "./utilities/is-module-rule-name.js";
 import isScssNestedPropertyNode from "./utilities/is-scss-nested-property-node.js";
 
@@ -68,6 +69,26 @@ function parseNestedCSS(parse, node, options) {
         value: node.raws.value.raw,
       };
     }
+    return node;
+  }
+
+  // A template placeholder at the start of a selector list is parsed as an
+  // at-rule by postcss-scss, e.g. `${a}, ${b} { ... }`. Convert it back to a
+  // rule so the selector list is formatted normally.
+  if (
+    node.type === "css-atrule" &&
+    isTemplatePlaceholderNode(node) &&
+    node.name.includes(",") &&
+    typeof node.params === "string"
+  ) {
+    const selector = `@${node.name}${node.params ? ` ${node.params}` : ""}`;
+    node.type = "css-rule";
+    node.selector = parseSelector(selector);
+    node.raws.selector = selector;
+    delete node.name;
+    delete node.params;
+    delete node.raws.params;
+    delete node.raws.afterName;
     return node;
   }
 
