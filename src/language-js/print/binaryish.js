@@ -187,6 +187,24 @@ function printBinaryishExpression(path, options, print) {
 
   const groupId = Symbol("logicalChain-" + ++uid);
 
+  // If a parenthesized logical expression is a trailing operand of a logical
+  // expression inside a parenthesized statement with a trailing line comment,
+  // break before the closing parenthesis so the comment stays visually
+  // attached to it.
+  const shouldBreakBeforeClosingParen =
+    key === "right" &&
+    node.type === "LogicalExpression" &&
+    parent.type === "LogicalExpression" &&
+    parent.operator !== node.operator &&
+    (grandparent.type === "IfStatement" ||
+      grandparent.type === "WhileStatement" ||
+      grandparent.type === "WithStatement" ||
+      grandparent.type === "SwitchStatement" ||
+      grandparent.type === "DoWhileStatement" ||
+      grandparent.type === "MatchStatement" ||
+      grandparent.type === "MatchExpression") &&
+    hasComment(parent, CommentCheckFlags.Trailing | CommentCheckFlags.Line);
+
   const chain = group(
     [
       // Don't include the initial expression in the indentation
@@ -194,6 +212,7 @@ function printBinaryishExpression(path, options, print) {
       // left-most expression.
       ...headParts,
       indent(rest),
+      shouldBreakBeforeClosingParen ? softline : "",
     ],
     { id: groupId },
   );
