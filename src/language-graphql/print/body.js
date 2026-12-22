@@ -7,7 +7,7 @@ function printBody(path, options, print, property) {
   }
 
   return [
-    " {",
+    "{",
     indent([
       hardline,
       join(hardline, printSequence(path, options, print, property)),

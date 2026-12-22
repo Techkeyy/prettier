@@ -1,0 +1,40 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`input.graphql format 1`] = `
+====================================options=====================================
+parsers: ["graphql"]
+                                                      printWidth: 80 (default) |
+=====================================input======================================
+type Consignment
+  @rootEntity(
+    permissionProfile: "relatedToDocuments"
+    indices: [{ fields: ["shippingDate"] }]
+  )
+  @timeToLive(daysOfRetention: 30, field: "dateOfDelivery")
+  @enableFlexSearch
+  @businessObject
+{
+  consignmentNumber: String @key
+  totalItemWeightInKg: Float
+  shippingDate: LocalDate
+  dateOfDelivery: LocalDate
+}
+
+=====================================output=====================================
+type Consignment
+  @rootEntity(
+    permissionProfile: "relatedToDocuments"
+    indices: [{ fields: ["shippingDate"] }]
+  )
+  @timeToLive(daysOfRetention: 30, field: "dateOfDelivery")
+  @enableFlexSearch
+  @businessObject
+{
+  consignmentNumber: String @key
+  totalItemWeightInKg: Float
+  shippingDate: LocalDate
+  dateOfDelivery: LocalDate
+}
+
+================================================================================
+`;

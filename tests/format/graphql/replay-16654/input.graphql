@@ -1,0 +1,14 @@
+type Consignment
+  @rootEntity(
+    permissionProfile: "relatedToDocuments"
+    indices: [{ fields: ["shippingDate"] }]
+  )
+  @timeToLive(daysOfRetention: 30, field: "dateOfDelivery")
+  @enableFlexSearch
+  @businessObject
+{
+  consignmentNumber: String @key
+  totalItemWeightInKg: Float
+  shippingDate: LocalDate
+  dateOfDelivery: LocalDate
+}
