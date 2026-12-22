@@ -235,7 +235,15 @@ function printBinaryishExpressions(
     const operator =
       "operator" in currentNode ? currentNode.operator : undefined;
     const leftOperator = "operator" in leftNode ? leftNode.operator : undefined;
-    if (!shouldFlatten(operator, leftOperator)) {
+    if (
+      !shouldFlatten(operator, leftOperator) &&
+      !(
+        operator === "<" &&
+        leftOperator === "<" &&
+        path.parent.type === "BinaryExpression" &&
+        path.parent.operator === ">"
+      )
+    ) {
       break;
     }
 
