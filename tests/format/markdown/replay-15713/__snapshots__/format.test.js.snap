@@ -1,0 +1,30 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`input.md format 1`] = `
+====================================options=====================================
+parsers: ["markdown"]
+                                                      printWidth: 80 (default) |
+=====================================input======================================
+[h1]: https://developer.mozilla.org/en-US/docs/Web/HTML/Element/Heading_Elements
+[p]: https://developer.mozilla.org/en-US/docs/Web/HTML/Element/p
+[a]: https://developer.mozilla.org/en-US/docs/Web/HTML/Element/a
+[input]: https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input
+
+[book]: https://web.dev/learn/html/
+[ref]: https://developer.mozilla.org/en-US/docs/Web/HTML/Reference
+[repo]: https://github.com/whatwg/html
+[spec]: https://html.spec.whatwg.org/multipage/
+
+=====================================output=====================================
+[h1]: https://developer.mozilla.org/en-US/docs/Web/HTML/Element/Heading_Elements
+[p]: https://developer.mozilla.org/en-US/docs/Web/HTML/Element/p
+[a]: https://developer.mozilla.org/en-US/docs/Web/HTML/Element/a
+[input]: https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input
+
+[book]: https://web.dev/learn/html/
+[ref]: https://developer.mozilla.org/en-US/docs/Web/HTML/Reference
+[repo]: https://github.com/whatwg/html
+[spec]: https://html.spec.whatwg.org/multipage/
+
+================================================================================
+`;
