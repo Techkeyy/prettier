@@ -1,0 +1,19 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`input.yml format 1`] = `
+====================================options=====================================
+parsers: ["yaml"]
+                                                      printWidth: 80 (default) |
+=====================================input======================================
+list:
+- with:
+    config-yml: |2
+      hello: world
+=====================================output=====================================
+list:
+  - with:
+      config-yml: |2
+        hello: world
+
+================================================================================
+`;
