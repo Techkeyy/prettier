@@ -94,6 +94,7 @@ function printList(path, options, print) {
 
 function printListItem(path, options, print, listPrefix) {
   const { node } = path;
+  const isOrderedParentList = path.parent.ordered;
   const prefix = node.checked === null ? "" : node.checked ? "[x] " : "[ ] ";
   return [
     prefix,
@@ -108,7 +109,19 @@ function printListItem(path, options, print, listPrefix) {
         }
 
         const alignment = " ".repeat(
-          clamp(options.tabWidth - listPrefix.length, 0, 3), // 4+ will cause indented code block
+          node.type === "list" &&
+            !node.ordered &&
+            isOrderedParentList &&
+            !prefix &&
+            !isFirst &&
+            options.tabWidth > 0
+            ? clamp(
+                (options.tabWidth - (listPrefix.length % options.tabWidth)) %
+                  options.tabWidth,
+                0,
+                3,
+              ) // 4+ will cause indented code block
+            : clamp(options.tabWidth - listPrefix.length, 0, 3), // 4+ will cause indented code block
         );
         return [alignment, align(alignment, print())];
       },
@@ -203,6 +216,7 @@ function printListLegacy(path, options, print) {
 
 function printListItemLegacy(path, options, print, listPrefix) {
   const { node } = path;
+  const isOrderedParentList = path.parent.ordered;
   const prefix = node.checked === null ? "" : node.checked ? "[x] " : "[ ] ";
   return [
     prefix,
@@ -217,7 +231,19 @@ function printListItemLegacy(path, options, print, listPrefix) {
         }
 
         const alignment = " ".repeat(
-          clamp(options.tabWidth - listPrefix.length, 0, 3), // 4+ will cause indented code block
+          node.type === "list" &&
+            !node.ordered &&
+            isOrderedParentList &&
+            !prefix &&
+            !isFirst &&
+            options.tabWidth > 0
+            ? clamp(
+                (options.tabWidth - (listPrefix.length % options.tabWidth)) %
+                  options.tabWidth,
+                0,
+                3,
+              ) // 4+ will cause indented code block
+            : clamp(options.tabWidth - listPrefix.length, 0, 3), // 4+ will cause indented code block
         );
         return [alignment, align(alignment, print())];
       },

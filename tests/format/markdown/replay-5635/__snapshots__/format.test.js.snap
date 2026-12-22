@@ -1,0 +1,22 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`input.md - {"arrowParens":"avoid","jsxBracketSameLine":false,"trailingComma":"none"} format 1`] = `
+====================================options=====================================
+arrowParens: "avoid"
+jsxBracketSameLine: false
+parsers: ["markdown"]
+trailingComma: "none"
+                                                      printWidth: 80 (default) |
+=====================================input======================================
+Hello world
+
+1. Here is my list item
+    - and here is a nested bullet
+=====================================output=====================================
+Hello world
+
+1. Here is my list item
+    - and here is a nested bullet
+
+================================================================================
+`;
