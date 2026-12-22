@@ -293,7 +293,7 @@ function printTernaryOld(path, options, print) {
     ```
     */
     const printBranch = (nodePropertyName) =>
-      options.useTabs
+      options.useTabs && node[nodePropertyName].type === node.type
         ? indent(print(nodePropertyName))
         : align(2, print(nodePropertyName));
     // normal mode

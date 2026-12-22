@@ -1,0 +1,20 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`input.js - {"useTabs":true} format 1`] = `
+====================================options=====================================
+parsers: ["babel"]
+useTabs: true
+                                                      printWidth: 80 (default) |
+=====================================input======================================
+condition ? exprIfTrue : {
+  exprIfFalse
+};
+=====================================output=====================================
+condition
+	? exprIfTrue
+	: {
+			exprIfFalse,
+	  };
+
+================================================================================
+`;

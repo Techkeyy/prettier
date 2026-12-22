@@ -1,0 +1,3 @@
+condition ? exprIfTrue : {
+  exprIfFalse
+};
