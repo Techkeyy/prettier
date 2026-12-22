@@ -15,6 +15,7 @@ import {
   forceBreakContent,
   isPreLikeNode,
   isScriptLikeTag,
+  isVueSfcBlock,
   shouldPreserveContent,
 } from "../utilities/index.js";
 import { isVueCustomBlock } from "../utilities/vue-sfc.js";
@@ -103,7 +104,14 @@ function printElement(path, options, print) {
 
   if (node.children.length === 0) {
     return printTag(
-      node.hasDanglingSpaces && node.isDanglingSpaceSensitive ? line : "",
+      node.hasDanglingSpaces && node.isDanglingSpaceSensitive
+        ? line
+        : options.singleAttributePerLine &&
+            !node.isSelfClosing &&
+            (node.attrs?.length ?? 0) > 1 &&
+            !isVueSfcBlock(node, options)
+          ? softline
+          : "",
     );
   }
 
