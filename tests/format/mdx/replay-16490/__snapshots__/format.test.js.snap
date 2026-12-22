@@ -1,0 +1,26 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`input.mdx format 1`] = `
+====================================options=====================================
+parsers: ["mdx"]
+                                                      printWidth: 80 (default) |
+=====================================input======================================
+<div>
+  <div>
+    Phasellus laoreet lorem vel dolor tempus vehicula. A communi observantia non
+    est recedendum.
+    </div>
+
+</div>
+
+
+=====================================output=====================================
+<div>
+  <div>
+    Phasellus laoreet lorem vel dolor tempus vehicula. A communi observantia non
+    est recedendum.
+  </div>
+</div>
+
+================================================================================
+`;
