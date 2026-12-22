@@ -51,6 +51,13 @@ function prevOrNextWord(path) {
   return hasPrevOrNextWord;
 }
 
+function hasDoubleUnderscore(node) {
+  if (node.type === "word" || node.type === "text") {
+    return node.value.includes("__");
+  }
+  return node.children?.some((child) => hasDoubleUnderscore(child)) ?? false;
+}
+
 function printMdast(path, options, print) {
   const { node } = path;
 
@@ -116,7 +123,8 @@ function printMdast(path, options, print) {
         style =
           hasPrevOrNextWord ||
           inStrongAndHasPrevOrNextWord ||
-          path.hasAncestor((node) => node.type === "emphasis")
+          path.hasAncestor((node) => node.type === "emphasis") ||
+          hasDoubleUnderscore(node)
             ? "*"
             : "_";
       }
