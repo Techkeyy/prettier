@@ -156,6 +156,7 @@ function handleRemainingComment(context) {
     handleOnlyComments,
     handleAssignmentLikeComments,
     handleTSMappedTypeComments,
+    handleCommentAfterNew,
     handleCommentAfterArrowParams,
     handleFunctionNameComments,
     handleTSFunctionTrailingComments,
@@ -467,6 +468,23 @@ function handleFunctionNameComments({
     return addTrailingComment(precedingNode, comment);
   }
   return false;
+}
+
+function handleCommentAfterNew({ comment, enclosingNode, options }) {
+  if (enclosingNode?.type !== "TSConstructorType") {
+    return false;
+  }
+
+  const textBeforeComment = stripComments(options).slice(
+    locStart(enclosingNode),
+    locStart(comment),
+  );
+
+  if (!/^(?:abstract\s+)?new\s*$/.test(textBeforeComment)) {
+    return false;
+  }
+
+  return addDanglingComment(enclosingNode, comment, "commentAfterNew");
 }
 
 function handleCommentAfterArrowParams({ comment, enclosingNode, text }) {

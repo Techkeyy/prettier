@@ -1,0 +1,1 @@
+ let foo9: new /* foo */ (/* bar */) /* baz */ => string; 
