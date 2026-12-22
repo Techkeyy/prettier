@@ -4,16 +4,24 @@ import {
   hardline,
   ifBreak,
   indent,
+  inheritLabel,
   line,
   softline,
 } from "../../document/index.js";
-import { printDanglingComments } from "../../main/comments/print.js";
+import {
+  printDanglingComments,
+  printLeadingComments,
+} from "../../main/comments/print.js";
 import hasNewline from "../../utilities/has-newline.js";
 import isNextLineEmptyAfterIndex from "../../utilities/is-next-line-empty.js";
 import skipInlineComment from "../../utilities/skip-inline-comment.js";
 import skipTrailingComment from "../../utilities/skip-trailing-comment.js";
 import { locEnd, locStart } from "../location/index.js";
-import { CommentCheckFlags, hasComment } from "../utilities/comments.js";
+import {
+  CommentCheckFlags,
+  getComments,
+  hasComment,
+} from "../utilities/comments.js";
 import { isSignedNumericLiteral } from "../utilities/is-signed-numeric-literal.js";
 import {
   isArrayExpression,
@@ -200,8 +208,52 @@ function printArrayElements(path, options, print, elementsProperty, inexact) {
 function printArrayElementsConcisely(path, options, print, trailingComma) {
   const parts = [];
 
-  path.each(({ isLast, next }) => {
-    parts.push([print(), isLast ? trailingComma : ","]);
+  path.each(({ node, isLast, next }) => {
+    const printedComments = options[Symbol.for("printedComments")];
+    const leadingComments = getComments(node, CommentCheckFlags.Leading);
+    let elementDoc;
+    /** @type {Doc[]} */
+    const leadingParts = [];
+    /** @type {Doc[]} */
+    const pendingLeading = [];
+
+    if (leadingComments.length === 0) {
+      elementDoc = print();
+    } else {
+      // Print leading comments separately so that a line comment doesn't end
+      // up inside the element doc, where it would make `fill` think the
+      // following element fits on the same line.
+      for (const comment of leadingComments) {
+        printedComments.add(comment);
+      }
+      elementDoc = print();
+      for (const comment of leadingComments) {
+        printedComments.delete(comment);
+      }
+      const leadingDoc = printLeadingComments(path, options);
+      for (const comment of leadingComments) {
+        printedComments.add(comment);
+      }
+
+      for (const doc of leadingDoc) {
+        const [content, lines] = splitTrailingHardlines(doc);
+        if (lines.length > 0) {
+          leadingParts.push(
+            pendingLeading.length > 0 ? [...pendingLeading, content] : content,
+            lines.length === 1 ? lines[0] : lines,
+          );
+          pendingLeading.length = 0;
+        } else {
+          pendingLeading.push(content);
+        }
+      }
+    }
+
+    const doc =
+      pendingLeading.length > 0
+        ? inheritLabel(elementDoc, (doc) => [...pendingLeading, doc])
+        : elementDoc;
+    parts.push(...leadingParts, [doc, isLast ? trailingComma : ","]);
 
     if (!isLast) {
       parts.push(
@@ -215,6 +267,39 @@ function printArrayElementsConcisely(path, options, print, trailingComma) {
   }, "elements");
 
   return fill(parts);
+}
+
+function isHardlineDoc(doc) {
+  if (doc === hardline) {
+    return true;
+  }
+  return (
+    Array.isArray(doc) &&
+    doc.some((part) => part === hardline || (part?.type === "line" && part.hard)) &&
+    doc.every(
+      (part) =>
+        part === hardline ||
+        part?.type === "break-parent" ||
+        part?.type === "line",
+    )
+  );
+}
+
+function splitTrailingHardlines(doc) {
+  if (!Array.isArray(doc) || isHardlineDoc(doc)) {
+    return [doc, []];
+  }
+
+  const content = [...doc];
+  const lines = [];
+  while (content.length > 0 && isHardlineDoc(content.at(-1))) {
+    lines.unshift(content.pop());
+  }
+
+  return [
+    content.length === 0 ? "" : content.length === 1 ? content[0] : content,
+    lines,
+  ];
 }
 
 export { isConciselyPrintedArray, printArray };
