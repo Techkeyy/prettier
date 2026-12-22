@@ -1,5 +1,6 @@
-import { hardline, line, softline } from "../../document/index.js";
+import { hardline, line, literalline, softline } from "../../document/index.js";
 import {
+  isFakeSetextHeaderWord,
   isNewLine,
   isSetextHeading,
   KIND_CJ_LETTER,
@@ -270,6 +271,19 @@ function printWhitespace(path, value, proseWrap, isLink, options) {
 }
 
 function printWhitespaceNode(path, options) {
+  if (
+    options.proseWrap === "preserve" &&
+    path.node.value === "\n" &&
+    path.parent.type === "sentence" &&
+    path.findAncestor((p) => p.type === "blockquote") &&
+    isFakeSetextHeaderWord(path.next) &&
+    (!path.siblings[path.index + 2] || isNewLine(path.siblings[path.index + 2]))
+  ) {
+    // Keep a lazy pseudo setext heading line unindented, otherwise the
+    // blockquote marker would turn it into an actual setext heading.
+    return literalline;
+  }
+
   return printWhitespace(
     path,
     path.node.value,

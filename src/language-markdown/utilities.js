@@ -324,6 +324,10 @@ function isSetextHeading(node) {
 
 const isNewLine = (node) => node?.type === "whitespace" && node.value === "\n";
 
+const fakeSetextHeaderRegex = /^(?:=+|-+)$/;
+const isFakeSetextHeaderWord = (node) =>
+  node?.type === "word" && fakeSetextHeaderRegex.test(node.value);
+
 export {
   getFencedCodeBlockValue,
   getNthListSiblingIndex,
@@ -333,6 +337,7 @@ export {
   INLINE_NODE_TYPES,
   INLINE_NODE_WRAPPER_TYPES,
   isAutolink,
+  isFakeSetextHeaderWord,
   isNewLine,
   isPrettierIgnore,
   isSetextHeading,
