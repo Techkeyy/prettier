@@ -219,7 +219,7 @@ function splitTextIntoSentences(ast) {
         type: "text",
         position: node.position,
         // Strip source indentation around line breaks, the printer adds its own.
-        value: text.replace(/[ \t]*\n[ \t]*/g, "\n"),
+        value: trimWhitespaceAroundLineBreaks(text),
       };
     }
 
@@ -251,6 +251,33 @@ function splitTextIntoSentences(ast) {
       }
     }
   }
+}
+
+function trimWhitespaceAroundLineBreaks(text) {
+  return text
+    .split("\n")
+    .map((line, index, lines) => {
+      let start = 0;
+      let end = line.length;
+
+      if (index > 0) {
+        while (line[start] === " " || line[start] === "\t") {
+          start++;
+        }
+      }
+
+      if (index < lines.length - 1) {
+        while (
+          end > start &&
+          (line[end - 1] === " " || line[end - 1] === "\t")
+        ) {
+          end--;
+        }
+      }
+
+      return line.slice(start, end);
+    })
+    .join("\n");
 }
 
 function transformIndentedCodeblock(ast, options) {
