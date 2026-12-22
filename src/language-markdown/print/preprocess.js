@@ -218,7 +218,9 @@ function splitTextIntoSentences(ast) {
       return {
         type: "text",
         position: node.position,
-        value: text,
+        // Leading whitespace on continuation lines is not part of the paragraph text,
+        // and keeping it would double indent when the paragraph is aligned.
+        value: text.replaceAll(/(?<=\n)[ \t]+/g, ""),
       };
     }
 
