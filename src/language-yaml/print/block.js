@@ -19,11 +19,40 @@ import {
 } from "../utilities.js";
 import { alignWithSpaces } from "./misc.js";
 
+function getSourceParentIndent(path) {
+  const item = path.findAncestor(
+    (node) => node.type === "mappingItem" || node.type === "sequenceItem",
+  );
+  return item ? item.position.start.column - 1 : 0;
+}
+
+function getOutputParentIndent(path, options) {
+  let containerIndent = 0;
+  let itemIndent = 0;
+  let itemType;
+  for (const ancestor of [...path.ancestors].reverse()) {
+    if (ancestor.type === "mapping" || ancestor.type === "sequence") {
+      containerIndent =
+        itemType === "sequenceItem"
+          ? itemIndent + 2
+          : itemType === "mappingItem"
+            ? itemIndent + options.tabWidth
+            : 0;
+    } else if (ancestor.type === "mappingItem") {
+      itemType = "mappingItem";
+      itemIndent = containerIndent;
+    } else if (ancestor.type === "sequenceItem") {
+      itemType = "sequenceItem";
+      itemIndent = containerIndent;
+    }
+  }
+  return itemIndent;
+}
+
 function printBlock(path, options, print) {
   const { node } = path;
-  const parentIndent = path.ancestors.filter(
-    (node) => node.type === "sequence" || node.type === "mapping",
-  ).length;
+  const sourceParentIndent = getSourceParentIndent(path);
+  const outputParentIndent = getOutputParentIndent(path, options);
   const isLastDescendant = isLastDescendantNode(path);
   /** @type {Doc[]} */
   const parts = [node.type === "blockFolded" ? ">" : "|"];
@@ -40,7 +69,7 @@ function printBlock(path, options, print) {
   }
 
   const lineContents = getBlockValueLineContents(node, {
-    parentIndent,
+    parentIndent: sourceParentIndent,
     isLastDescendant,
     options,
   });
@@ -72,7 +101,7 @@ function printBlock(path, options, print) {
   } else {
     parts.push(
       dedentToRoot(
-        alignWithSpaces(node.indent - 1 + parentIndent, contentsParts),
+        alignWithSpaces(node.indent + outputParentIndent, contentsParts),
       ),
     );
   }
