@@ -129,6 +129,13 @@ function shouldPrePrintDoubleHardline(path, options) {
   const isBlockLiquidWithoutBlankLine =
     (node.type === "liquidNode" || previous.type === "liquidNode") &&
     previous.position.end.line + 1 === node.position.start.line;
+  const isListDirectlyAfterParagraph =
+    options.parser !== "mdx" &&
+    options.proseWrap === "preserve" &&
+    parent.type === "root" &&
+    node.type === "list" &&
+    previous.type === "paragraph" &&
+    previous.position.end.line + 1 === node.position.start.line;
 
   return !(
     isSiblingNode ||
@@ -137,7 +144,8 @@ function shouldPrePrintDoubleHardline(path, options) {
     isBlockHtmlWithoutBlankLineBetweenPrevHtml ||
     isBlockHtmlWithoutBlankLineBetweenPrevParagraph ||
     isHtmlDirectAfterListItem ||
-    isBlockLiquidWithoutBlankLine
+    isBlockLiquidWithoutBlankLine ||
+    isListDirectlyAfterParagraph
   );
 }
 
