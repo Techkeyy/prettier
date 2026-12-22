@@ -1,7 +1,5 @@
 import { PUNCTUATION_REGEXP } from "../constants.evaluate.js";
-import { isAutolink, isNewLine } from "../utilities.js";
-
-const fakeSetextHeaderRegex = /^(?:=+|-+)$/;
+import { isAutolink, isFakeSetextHeaderWord, isNewLine } from "../utilities.js";
 
 /**
  * @import AstPath from "../../common/ast-path.js"
@@ -23,9 +21,12 @@ function printWord(path, options) {
     if (
       options.proseWrap === "preserve" &&
       path.parent.type === "sentence" &&
-      fakeSetextHeaderRegex.test(text) &&
+      isFakeSetextHeaderWord(node) &&
       isNewLine(path.previous) &&
-      (path.isLast || isNewLine(path.next))
+      (path.isLast || isNewLine(path.next)) &&
+      // A lazy continuation line in a blockquote cannot be a setext heading
+      // underline, and adding the blockquote marker would turn it into one.
+      !path.findAncestor((p) => p.type === "blockquote")
     ) {
       // escape indented pseudo setext header, e.g. `Previous line↵␣␣␣␣===`
       return `\\${text}`;
