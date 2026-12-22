@@ -37,7 +37,8 @@ import {
 
 // Arrow functions can have dangling comments outside their parameter list.
 const functionParameterDanglingCommentFilter = (comment) =>
-  comment.marker !== "commentBeforeArrow";
+  comment.marker !== "commentBeforeArrow" &&
+  comment.marker !== "commentAfterNew";
 
 /*
 - `ArrowFunctionExpression`

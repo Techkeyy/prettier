@@ -1,5 +1,6 @@
 import { group } from "../../document/index.js";
-import { hasSameLocStart } from "../location/index.js";
+import { printDanglingComments } from "../../main/comments/print.js";
+import { hasSameLocStart, locEnd, locStart } from "../location/index.js";
 import { isFlowObjectTypePropertyAFunction } from "../utilities/is-flow-object-type-property-a-function.js";
 import { isConstructorType } from "../utilities/node-types.js";
 import { printClassMemberSemicolon } from "./class.js";
@@ -32,6 +33,14 @@ function printFunctionType(path, options, print) {
     node.type === "TSConstructSignatureDeclaration"
   ) {
     parts.push("new ");
+    const commentAfterNew = printDanglingComments(path, options, {
+      marker: "commentAfterNew",
+      separator: ({ previous, comment }) =>
+        locEnd(previous) === locStart(comment) ? "" : " ",
+    });
+    if (commentAfterNew) {
+      parts.push(commentAfterNew, " ");
+    }
   }
 
   let parametersDoc = printFunctionParameters(
