@@ -3,6 +3,7 @@ import {
   printLeadingComments,
 } from "../../main/comments/print.js";
 import {
+  isMultilineShebangDirective,
   isSingleHtmlEventHandlerExpressionStatement,
   isSingleJsxExpressionStatementInMarkdown,
   isSingleVueEventBindingExpressionStatement,
@@ -37,7 +38,9 @@ function shouldPrintSemicolon(path, options) {
     // Do not append semicolon after the only JSX element in a program
     isSingleJsxExpressionStatementInMarkdown(path, options) ||
     // Do not append semicolon after the only HTML event binding expression in a program
-    isSingleHtmlEventHandlerExpressionStatement(path, options)
+    isSingleHtmlEventHandlerExpressionStatement(path, options) ||
+    // Do not append semicolon to a multiline shebang line
+    isMultilineShebangDirective(path, options)
   ) {
     return false;
   }

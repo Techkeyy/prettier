@@ -15,6 +15,7 @@ import {
   isLiteral,
   isObjectExpression,
 } from "../utilities/node-types.js";
+import { isMultilineShebangDirective } from "../semicolon/semicolon.js";
 import { printArray } from "./array.js";
 import { printArrowFunction } from "./arrow-function.js";
 import {
@@ -214,7 +215,12 @@ function printEstree(path, options, print, args) {
     case "Super":
       return "super";
     case "Directive":
-      return [print("value"), printSemicolon(options)];
+      return [
+        print("value"),
+        isMultilineShebangDirective(path, options)
+          ? ""
+          : printSemicolon(options),
+      ];
     case "UnaryExpression": {
       const parts = [node.operator];
 

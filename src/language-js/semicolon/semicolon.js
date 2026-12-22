@@ -1,6 +1,7 @@
-import { locStart } from "../location/index.js";
+import { locEnd, locStart } from "../location/index.js";
 import needsParentheses from "../parentheses/needs-parentheses.js";
 import { shouldPrintParamsWithoutParens } from "../print/function.js";
+import { CommentCheckFlags, getComments } from "../utilities/comments.js";
 import {
   getLeftSidePathName,
   hasNakedLeftSide,
@@ -43,6 +44,44 @@ function shouldExpressionStatementPrintLeadingSemicolon(path, options) {
   return (
     isEligibleForLeadingSemicolon(path, options) &&
     path.call(() => expressionNeedsAsiProtection(path, options), "expression")
+  );
+}
+
+// A multiline shebang looks like:
+// #!/bin/sh
+// ":" //; exec /usr/bin/env node "$0" "$@"
+// Adding a semicolon after the string breaks the shell script, so the
+// semicolon is hidden in the line comment (`//;`) instead.
+function isMultilineShebangDirective(path, options) {
+  if (!options.semi || !options.originalText.startsWith("#!")) {
+    return false;
+  }
+
+  const { node, parent } = path;
+  if (parent?.type !== "Program") {
+    return false;
+  }
+
+  const isDirective =
+    node.type === "Directive" ||
+    (node.type === "ExpressionStatement" && typeof node.directive === "string");
+  if (!isDirective) {
+    return false;
+  }
+
+  const firstNode = parent.directives?.[0] ?? parent.body?.[0];
+  if (firstNode !== node) {
+    return false;
+  }
+
+  const nodeEnd = locEnd(node);
+  return getComments(
+    node,
+    CommentCheckFlags.Trailing | CommentCheckFlags.Line,
+  ).some(
+    (comment) =>
+      !options.originalText.slice(nodeEnd, locStart(comment)).includes("\n") &&
+      comment.value.trimStart().startsWith(";"),
   );
 }
 
@@ -152,6 +191,7 @@ function isSingleVueEventBindingExpressionStatement(path, options) {
 }
 
 export {
+  isMultilineShebangDirective,
   isSingleHtmlEventHandlerExpressionStatement,
   isSingleJsxExpressionStatementInMarkdown,
   isSingleVueEventBindingExpressionStatement,
