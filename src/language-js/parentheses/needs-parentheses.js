@@ -8,6 +8,7 @@ import { isObjectProperty } from "../utilities/is-object-property.js";
 import {
   isArrayExpression,
   isBinaryCastExpression,
+  isBinaryish,
   isCallExpression,
   isCallOrNewExpression,
   isClass,
@@ -276,6 +277,17 @@ function needsParentheses(path, options) {
             parentPrecedence === precedence &&
             !shouldFlatten(parentOperator, operator)
           ) {
+            const isMixedMultiplicationDivision =
+              (operator === "*" && parentOperator === "/") ||
+              (operator === "/" && parentOperator === "*");
+            const grandparent = path.grandparent;
+            if (
+              isMixedMultiplicationDivision &&
+              !isBinaryish(grandparent) &&
+              !isCallOrNewExpression(grandparent)
+            ) {
+              return false;
+            }
             return true;
           }
 
