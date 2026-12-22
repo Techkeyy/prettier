@@ -37,6 +37,11 @@ import { printTrailingComma } from "./miscellaneous.js";
  * @import {Doc} from "../../document/index.js"
  */
 
+const arrowGroupInfoCache = new WeakMap();
+function getArrowGroupInfo(node) {
+  return arrowGroupInfoCache.get(node);
+}
+
 // In order to avoid confusion between
 // a => a ? a : a
 // a <= a ? a : a
@@ -117,6 +122,13 @@ function printArrowFunction(path, options, print, args = {}) {
 
   const isCallee = path.key === "callee" && isCallLikeExpression(path.parent);
   const chainGroupId = Symbol("arrow-chain");
+  const arrowGroupId = Symbol("arrow");
+  const shouldBreakBeforeCalleeClosingParen =
+    isCallee && !shouldPrintAsChain && !shouldPutBodyOnSameLine;
+  arrowGroupInfoCache.set(path.node, {
+    id: arrowGroupId,
+    shouldBreakBeforeCalleeClosingParen,
+  });
 
   const signaturesDoc = printArrowFunctionSignatures(path, args, {
     signatureDocs,
@@ -151,21 +163,26 @@ function printArrowFunction(path, options, print, args = {}) {
     shouldPutBodyOnSameLine,
   });
 
-  return group([
-    group(
-      shouldIndentSignatures
-        ? indent([shouldPrintSoftlineInIndent ? softline : "", signaturesDoc])
-        : signaturesDoc,
-      { shouldBreak: shouldBreakSignatures, id: chainGroupId },
-    ),
-    " =>",
-    shouldPrintAsChain
-      ? indentIfBreak(bodyDoc, { groupId: chainGroupId })
-      : group(bodyDoc),
-    shouldPrintAsChain && isCallee
-      ? ifBreak(softline, "", { groupId: chainGroupId })
-      : "",
-  ]);
+  return group(
+    [
+      group(
+        shouldIndentSignatures
+          ? indent([shouldPrintSoftlineInIndent ? softline : "", signaturesDoc])
+          : signaturesDoc,
+        { shouldBreak: shouldBreakSignatures, id: chainGroupId },
+      ),
+      " =>",
+      shouldPrintAsChain
+        ? indentIfBreak(bodyDoc, { groupId: chainGroupId })
+        : group(bodyDoc),
+      shouldPrintAsChain && isCallee
+        ? ifBreak(softline, "", { groupId: chainGroupId })
+        : shouldBreakBeforeCalleeClosingParen
+          ? ifBreak(softline, "", { groupId: arrowGroupId })
+          : "",
+    ],
+    { id: arrowGroupId },
+  );
 }
 
 function printArrowFunctionSignature(path, options, print, args) {
@@ -327,4 +344,4 @@ function printArrowFunctionBody(
     : [indent([line, bodyDoc, bodyComments]), trailingComma, trailingSpace];
 }
 
-export { printArrowFunction };
+export { getArrowGroupInfo, printArrowFunction };

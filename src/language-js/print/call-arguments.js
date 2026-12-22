@@ -2,8 +2,11 @@ import { ArgExpansionBailout } from "../../common/errors.js";
 import {
   breakParent,
   conditionalGroup,
+  DOC_TYPE_GROUP,
+  getDocType,
   group,
   hardline,
+  ifBreak,
   indent,
   line,
   softline,
@@ -37,6 +40,7 @@ import {
 } from "../utilities/node-types.js";
 import { stripChainElementWrappers } from "../utilities/strip-chain-element-wrappers.js";
 import { isConciselyPrintedArray } from "./array.js";
+import { getArrowGroupInfo } from "./arrow-function.js";
 import {
   printDanglingCommentsInList,
   printTrailingComma,
@@ -185,9 +189,40 @@ function printCallArguments(path, options, print) {
       ];
     }
 
+    const expandedLastArg = [
+      "(",
+      ...headArgs,
+      group(lastArg, { shouldBreak: true }),
+      ")",
+    ];
+
+    const calleeArrowGroupInfo =
+      isCallExpression(node) &&
+      node.callee.type === "ArrowFunctionExpression" &&
+      getArrowGroupInfo(node.callee);
+    if (calleeArrowGroupInfo?.shouldBreakBeforeCalleeClosingParen) {
+      const forcedExpandedLastArg = [
+        "(",
+        ...headArgs,
+        getDocType(lastArg) === DOC_TYPE_GROUP
+          ? { ...lastArg, break: true }
+          : group(lastArg, { shouldBreak: true }),
+        ")",
+      ];
+      return ifBreak(
+        forcedExpandedLastArg,
+        conditionalGroup([
+          ["(", ...headArgs, lastArg, ")"],
+          expandedLastArg,
+          allArgsBrokenOut(),
+        ]),
+        { groupId: calleeArrowGroupInfo.id },
+      );
+    }
+
     return conditionalGroup([
       ["(", ...headArgs, lastArg, ")"],
-      ["(", ...headArgs, group(lastArg, { shouldBreak: true }), ")"],
+      expandedLastArg,
       allArgsBrokenOut(),
     ]);
   }
