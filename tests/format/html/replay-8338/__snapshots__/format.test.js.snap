@@ -1,0 +1,21 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`input.html - {"htmlWhitespaceSensitivity":"strict","jsxBracketSameLine":false,"singleQuote":true,"trailingComma":"es5"} format 1`] = `
+====================================options=====================================
+htmlWhitespaceSensitivity: "strict"
+jsxBracketSameLine: false
+parsers: ["html"]
+singleQuote: true
+trailingComma: "es5"
+                                                      printWidth: 80 (default) |
+=====================================input======================================
+<div class="a class" i18n>lorem ipsum dolor sit ametlorem ipsum dolor sit ametlorem ipsum dolor sit ametlorem ipsum dolor sit ametlorem ipsum dolor sit amet.</div>
+<div class="a class" i18n>lorem ipsum dolor sit ametlorem ipsum dolor </div>
+=====================================output=====================================
+<div class="a class" i18n
+  >lorem ipsum dolor sit ametlorem ipsum dolor sit ametlorem ipsum dolor sit  ametlorem ipsum dolor sit ametlorem ipsum dolor sit amet.</div
+>
+<div class="a class" i18n>lorem ipsum dolor sit ametlorem ipsum dolor </div>
+
+================================================================================
+`;
