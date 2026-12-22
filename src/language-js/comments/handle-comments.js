@@ -125,7 +125,7 @@ function handleEndOfLineComment(context) {
     handlePropertyComments,
     handleOnlyComments,
     handleAssignmentLikeComments,
-    handleSwitchDefaultCaseComments,
+    handleSwitchCaseComments,
     handleLastUnionElementInExpression,
     handleLastBinaryOperatorOperand,
     handleCommentsInDestructuringPattern,
@@ -889,7 +889,7 @@ function handleTSMappedTypeComments({ comment, enclosingNode, options }) {
   }
 }
 
-function handleSwitchDefaultCaseComments({
+function handleSwitchCaseComments({
   comment,
   enclosingNode,
   followingNode,
@@ -897,7 +897,6 @@ function handleSwitchDefaultCaseComments({
   if (
     !enclosingNode ||
     enclosingNode.type !== "SwitchCase" ||
-    enclosingNode.test ||
     !followingNode ||
     followingNode !== enclosingNode.consequent[0]
   ) {
