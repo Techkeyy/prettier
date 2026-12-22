@@ -1,5 +1,10 @@
 import htmlWhitespace from "../../utilities/html-whitespace.js";
-import { getOrderedListItemInfo, mapAst, splitText } from "../utilities.js";
+import {
+  getOrderedListItemInfo,
+  isPrettierIgnore,
+  mapAst,
+  splitText,
+} from "../utilities.js";
 import { getBlockquoteRawText } from "../utilities/get-blockquote-raw-text.js";
 
 // 0x0 ~ 0x10ffff
@@ -14,6 +19,7 @@ function preprocess(ast, options) {
   }
   ast = mergeContinuousTexts(ast);
   if (options.parser === "mdx") {
+    ast = mergeContinuousJsx(ast);
     ast = transformIndentedCodeblockAndMarkItsParentList(ast, options);
   } else {
     ast = transformIndentedCodeblock(ast, options);
@@ -117,6 +123,144 @@ function mergeContinuousTexts(ast) {
       },
     }),
   );
+}
+
+function mergeContinuousJsx(ast) {
+  return mapAst(ast, (node) => {
+    if (!node.children) {
+      return node;
+    }
+
+    const children = [];
+    let changed = false;
+    for (const child of node.children) {
+      const lastChild = children.at(-1);
+      const nodeBeforeLast = children.at(-2);
+      if (
+        lastChild?.type === "jsx" &&
+        child.type === "jsx" &&
+        !isBalancedJsx(lastChild.value) &&
+        !(nodeBeforeLast && isPrettierIgnore(nodeBeforeLast) === "next")
+      ) {
+        const lineGap = child.position.start.line - lastChild.position.end.line;
+        children[children.length - 1] = {
+          type: "jsx",
+          value:
+            lastChild.value + "\n".repeat(Math.max(lineGap, 1)) + child.value,
+          position: {
+            start: lastChild.position.start,
+            end: child.position.end,
+          },
+        };
+        changed = true;
+      } else {
+        children.push(child);
+      }
+    }
+
+    return changed ? { ...node, children } : node;
+  });
+}
+
+function isBalancedJsx(value) {
+  const stack = [];
+  let index = 0;
+  while (index < value.length) {
+    const char = value[index];
+    if (char === "{") {
+      index = skipJsExpression(value, index);
+    } else if (value.startsWith("<!--", index)) {
+      const end = value.indexOf("-->", index + 4);
+      index = end === -1 ? value.length : end + 3;
+    } else if (char === "<") {
+      const end = findJsxTagEnd(value, index + 1);
+      if (end === -1) {
+        return false;
+      }
+      const tag = value.slice(index + 1, end).trim();
+      if (tag.startsWith("/")) {
+        if (stack.pop() !== tag.slice(1).trim()) {
+          return false;
+        }
+      } else if (!tag.endsWith("/")) {
+        stack.push(tag.match(/^[^\s/>]*/)[0]);
+      }
+      index = end + 1;
+    } else {
+      index++;
+    }
+  }
+  return stack.length === 0;
+}
+
+function findJsxTagEnd(value, start) {
+  let quote = null;
+  let braceDepth = 0;
+  for (let index = start; index < value.length; index++) {
+    const char = value[index];
+    if (quote) {
+      if (char === "\\") {
+        index++;
+      } else if (char === quote) {
+        quote = null;
+      }
+      continue;
+    }
+    switch (char) {
+      case '"':
+      case "'":
+      case "`":
+        quote = char;
+        break;
+      case "{":
+        braceDepth++;
+        break;
+      case "}":
+        if (braceDepth > 0) {
+          braceDepth--;
+        }
+        break;
+      case ">":
+        if (braceDepth === 0) {
+          return index;
+        }
+        break;
+    }
+  }
+  return -1;
+}
+
+function skipJsExpression(value, start) {
+  let depth = 1;
+  let quote = null;
+  for (let index = start + 1; index < value.length; index++) {
+    const char = value[index];
+    if (quote) {
+      if (char === "\\") {
+        index++;
+      } else if (char === quote) {
+        quote = null;
+      }
+      continue;
+    }
+    switch (char) {
+      case '"':
+      case "'":
+      case "`":
+        quote = char;
+        break;
+      case "{":
+        depth++;
+        break;
+      case "}":
+        depth--;
+        if (depth === 0) {
+          return index + 1;
+        }
+        break;
+    }
+  }
+  return value.length;
 }
 
 function splitTextIntoSentencesLegacy(ast) {
