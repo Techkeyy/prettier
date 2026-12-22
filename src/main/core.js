@@ -178,9 +178,66 @@ async function coreFormat(originalText, opts, addAlignmentSize = 0) {
   return { formatted: result.formatted, cursorOffset: -1, comments };
 }
 
+function getRangeWrapper({ generator, async }) {
+  return `${async ? "async " : ""}function${generator ? "*" : ""} __prettier_range_format__() {`;
+}
+
+function unwrapRangeFormat(formatted, options, cursorOffset) {
+  let lines = formatted.split("\n");
+  if (lines.at(-1) === "") {
+    lines.pop();
+  }
+  const closingLine = lines.pop();
+  const openingLine = lines.shift();
+  const alignmentPrefix = closingLine.endsWith("}")
+    ? closingLine.slice(0, -1)
+    : "";
+  const indentUnit = options.useTabs ? "\t" : " ".repeat(options.tabWidth);
+  const result = [];
+  let resultCursorOffset = -1;
+  let originalOffset = openingLine.length + 1;
+  let newLength = 0;
+
+  for (const [index, line] of lines.entries()) {
+    let prefixLength = 0;
+    if (index === 0) {
+      if (line.startsWith(alignmentPrefix)) {
+        prefixLength += alignmentPrefix.length;
+      }
+      if (line.slice(prefixLength).startsWith(indentUnit)) {
+        prefixLength += indentUnit.length;
+      }
+    }
+
+    const strippedLine = line.slice(prefixLength);
+    if (
+      cursorOffset >= 0 &&
+      cursorOffset >= originalOffset &&
+      cursorOffset <= originalOffset + line.length
+    ) {
+      const column = Math.max(0, cursorOffset - originalOffset - prefixLength);
+      resultCursorOffset = newLength + Math.min(column, strippedLine.length);
+    }
+
+    result.push(strippedLine);
+    originalOffset += line.length + 1;
+    newLength += strippedLine.length + 1;
+  }
+
+  if (cursorOffset >= 0 && resultCursorOffset === -1) {
+    resultCursorOffset = cursorOffset <= openingLine.length ? 0 : newLength - 1;
+  }
+
+  return { formatted: result.join("\n"), cursorOffset: resultCursorOffset };
+}
+
 async function formatRange(originalText, opts) {
   const { ast, text } = await parseText(originalText, opts);
-  const [rangeStart, rangeEnd] = calculateRange(text, opts, ast) ?? [0, 0];
+  const [rangeStart, rangeEnd, rangeContext] = calculateRange(
+    text,
+    opts,
+    ast,
+  ) ?? [0, 0];
   const rangeString = text.slice(rangeStart, rangeEnd);
 
   // Try to extend the range backwards to the beginning of the line.
@@ -194,19 +251,49 @@ async function formatRange(originalText, opts) {
 
   const alignmentSize = getAlignmentSize(indentString, opts.tabWidth);
 
-  const rangeResult = await coreFormat(
+  const relativeCursorOffset =
+    opts.cursorOffset > rangeStart && opts.cursorOffset <= rangeEnd
+      ? opts.cursorOffset - rangeStart
+      : -1;
+  const baseOptions = {
+    ...opts,
+    rangeStart: 0,
+    rangeEnd: Number.POSITIVE_INFINITY,
+    // Always use `lf` to format, we'll replace it later
+    endOfLine: "lf",
+  };
+
+  let rangeResult;
+  if (rangeContext) {
+    const wrapper = getRangeWrapper(rangeContext);
+    const prefix = `${wrapper}\n`;
+    try {
+      rangeResult = await coreFormat(
+        `${prefix}${rangeString}\n}`,
+        {
+          ...baseOptions,
+          cursorOffset:
+            relativeCursorOffset >= 0
+              ? relativeCursorOffset + prefix.length
+              : -1,
+        },
+        Math.max(0, alignmentSize - opts.tabWidth),
+      );
+      rangeResult = unwrapRangeFormat(
+        rangeResult.formatted,
+        opts,
+        rangeResult.cursorOffset,
+      );
+    } catch {
+      rangeResult = undefined;
+    }
+  }
+  rangeResult ??= await coreFormat(
     rangeString,
     {
-      ...opts,
-      rangeStart: 0,
-      rangeEnd: Number.POSITIVE_INFINITY,
+      ...baseOptions,
       // Track the cursor offset only if it's within our range
-      cursorOffset:
-        opts.cursorOffset > rangeStart && opts.cursorOffset <= rangeEnd
-          ? opts.cursorOffset - rangeStart
-          : -1,
-      // Always use `lf` to format, we'll replace it later
-      endOfLine: "lf",
+      cursorOffset: relativeCursorOffset,
     },
     alignmentSize,
   );
