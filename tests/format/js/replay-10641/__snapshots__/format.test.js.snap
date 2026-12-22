@@ -1,0 +1,20 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`input.js - {"jsxBracketSameLine":false,"printWidth":45,"trailingComma":"es5"} format 1`] = `
+====================================options=====================================
+jsxBracketSameLine: false
+parsers: ["babel"]
+printWidth: 45
+trailingComma: "es5"
+                             printWidth: 45 |
+=====================================input======================================
+((foo) => (foo.bar(x) + foo.bar(y) + foo.bar(z)))({ bar });
+=====================================output=====================================
+((foo) =>
+  foo.bar(x) + foo.bar(y) + foo.bar(z)
+)({
+  bar,
+});
+
+================================================================================
+`;

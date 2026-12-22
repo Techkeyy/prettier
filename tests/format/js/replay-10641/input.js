@@ -1,0 +1,1 @@
+((foo) => (foo.bar(x) + foo.bar(y) + foo.bar(z)))({ bar });
