@@ -1,4 +1,5 @@
 import { hasComment } from "../utilities/comments.js";
+import { conditionalExpressionChainContainsJsx } from "../utilities/conditional-expression-chain-contains-jsx.js";
 import { createTypeCheckFunction } from "../utilities/create-type-check-function.js";
 import { getFunctionParameters } from "../utilities/function-parameters.js";
 import { getPrecedence } from "../utilities/get-precedence.js";
@@ -13,6 +14,7 @@ import {
   isClass,
   isConditionalType,
   isIntersectionType,
+  isJsxElement,
   isMemberExpression,
   isNonNullExpression,
   isNumericLiteral,
@@ -207,7 +209,11 @@ function needsParentheses(path, options) {
           return !isBinaryCastExpression(node);
 
         case "ConditionalExpression":
-          return isBinaryCastExpression(node) || isNullishCoalescing(node);
+          return (
+            isBinaryCastExpression(node) ||
+            (isNullishCoalescing(node) &&
+              (hasComment(node) || !isWrappedByJsxConditional(path)))
+          );
 
         case "CallExpression":
         case "NewExpression":
@@ -1013,6 +1019,36 @@ function isPathInForStatementInitializer(path) {
 
 function endsWithRightBracket(node) {
   return isObjectExpression(node);
+}
+
+/**
+ * @param {AstPath} path
+ * @returns {boolean}
+ */
+function isWrappedByJsxConditional(path) {
+  const { key, parent } = path;
+  if (key === "test" || parent.type !== "ConditionalExpression") {
+    return false;
+  }
+
+  let conditionalNode = parent;
+  let parentNode = path.getParentNode(1);
+  let index = 2;
+  while (
+    parentNode &&
+    parentNode.type === "ConditionalExpression" &&
+    parentNode.test !== conditionalNode
+  ) {
+    conditionalNode = parentNode;
+    parentNode = path.getParentNode(index++);
+  }
+
+  return (
+    isJsxElement(parent.test) ||
+    isJsxElement(parent.consequent) ||
+    isJsxElement(parent.alternate) ||
+    conditionalExpressionChainContainsJsx(conditionalNode)
+  );
 }
 
 /**
