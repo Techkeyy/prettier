@@ -1,0 +1,25 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`input.html - {"bracketSameLine":true,"htmlWhitespaceSensitivity":"ignore","singleAttributePerLine":true} format 1`] = `
+====================================options=====================================
+bracketSameLine: true
+htmlWhitespaceSensitivity: "ignore"
+parsers: ["html"]
+singleAttributePerLine: true
+                                                      printWidth: 80 (default) |
+=====================================input======================================
+<div class="some-class" data-placeholder="some data"></div>
+<div class="some-class" data-placeholder="some data">test</div>
+=====================================output=====================================
+<div
+  class="some-class"
+  data-placeholder="some data">
+</div>
+<div
+  class="some-class"
+  data-placeholder="some data">
+  test
+</div>
+
+================================================================================
+`;
