@@ -116,10 +116,10 @@ function shouldPrePrintDoubleHardline(path, options) {
     node.type === "html" &&
     previous.type === "html" &&
     previous.position.end.line + 1 === node.position.start.line;
-  const isBlockHtmlWithoutBlankLineBetweenPrevParagraph =
+  const isBlockHtmlWithoutBlankLineBetweenPrevParagraphOrHeading =
     options.parser !== "mdx" &&
     node.type === "html" &&
-    previous.type === "paragraph" &&
+    (previous.type === "paragraph" || previous.type === "heading") &&
     previous.position.end.line + 1 === node.position.start.line;
   const isHtmlDirectAfterListItem =
     node.type === "html" &&
@@ -135,7 +135,7 @@ function shouldPrePrintDoubleHardline(path, options) {
     isInTightListItem ||
     isPrevNodePrettierIgnore ||
     isBlockHtmlWithoutBlankLineBetweenPrevHtml ||
-    isBlockHtmlWithoutBlankLineBetweenPrevParagraph ||
+    isBlockHtmlWithoutBlankLineBetweenPrevParagraphOrHeading ||
     isHtmlDirectAfterListItem ||
     isBlockLiquidWithoutBlankLine
   );

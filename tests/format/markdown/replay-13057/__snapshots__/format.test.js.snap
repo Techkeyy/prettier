@@ -1,0 +1,22 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`input.md - {"arrowParens":"avoid","ast":false,"doc":false,"jsxBracketSameLine":false,"output2":true,"trailingComma":"none"} format 1`] = `
+====================================options=====================================
+arrowParens: "avoid"
+ast: false
+doc: false
+jsxBracketSameLine: false
+output2: true
+parsers: ["markdown"]
+trailingComma: "none"
+                                                      printWidth: 80 (default) |
+=====================================input======================================
+# Legal notice of Open Terms Archive
+<!--rehype:style=width:100px;-->
+
+=====================================output=====================================
+# Legal notice of Open Terms Archive
+<!--rehype:style=width:100px;-->
+
+================================================================================
+`;
