@@ -181,6 +181,23 @@ function postprocess(ast, options) {
         case "TSParenthesizedType":
           return node.typeAnnotation;
 
+        // TypeScript 6 can emit duplicate or stale statements when reparsing
+        // top-level await after `await { ... };`
+        // https://github.com/prettier/prettier/issues/20096
+        case "Program":
+          if (astType === "typescript") {
+            const seen = new Set();
+            node.body = node.body.filter((statement) => {
+              const range = `${locStart(statement)}-${locEnd(statement)}`;
+              if (seen.has(range)) {
+                return false;
+              }
+              seen.add(range);
+              return true;
+            });
+          }
+          break;
+
         // In Flow parser, it doesn't generate union/intersection types for single type
         case "TSUnionType":
         case "TSIntersectionType":
