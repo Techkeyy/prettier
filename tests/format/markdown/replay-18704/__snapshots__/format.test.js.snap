@@ -1,0 +1,20 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`input.md - {"tabWidth":4} format 1`] = `
+====================================options=====================================
+parsers: ["markdown"]
+tabWidth: 4
+                                                      printWidth: 80 (default) |
+=====================================input======================================
+- aaa
+- aaa
+  indent should be 4 spaces
+- aaa
+=====================================output=====================================
+- aaa
+- aaa
+    indent should be 4 spaces
+- aaa
+
+================================================================================
+`;
