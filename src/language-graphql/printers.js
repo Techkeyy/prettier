@@ -1,4 +1,5 @@
 import getVisitorKeys from "./get-visitor-keys.js";
+import { handleComments } from "./handle-comments.js";
 import { massageAstNode } from "./massage-ast/index.js";
 import { insertPragma } from "./pragma.js";
 import { printComment } from "./print/comment.js";
@@ -7,6 +8,7 @@ import { hasPrettierIgnore } from "./utilities/has-prettier-ignore.js";
 
 const graphql = {
   print,
+  handleComments,
   massageAstNode,
   hasPrettierIgnore,
   insertPragma,
