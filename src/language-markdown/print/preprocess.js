@@ -409,8 +409,10 @@ function markAlignedList(ast, options) {
     const [firstItem, secondItem] = list.children;
 
     const firstInfo = getOrderedListItemInfo(firstItem, options);
+    const hasExtraLeadingSpaces =
+      firstInfo.leadingSpaces.length > 3 && firstItem.children.length === 1;
 
-    if (firstInfo.leadingSpaces.length > 1) {
+    if (firstInfo.leadingSpaces.length > 1 && !hasExtraLeadingSpaces) {
       /**
        * 1.   123
        *
@@ -442,7 +444,7 @@ function markAlignedList(ast, options) {
        *
        * 1. 123
        */
-      return firstStart % options.tabWidth === 0;
+      return !hasExtraLeadingSpaces && firstStart % options.tabWidth === 0;
     }
 
     const secondStart = getListItemStart(secondItem);
@@ -463,7 +465,7 @@ function markAlignedList(ast, options) {
        * 11. 123
        * 12. 123
        */
-      return true;
+      return !hasExtraLeadingSpaces;
     }
 
     /**
@@ -478,7 +480,7 @@ function markAlignedList(ast, options) {
      * 2. 123
      */
     const secondInfo = getOrderedListItemInfo(secondItem, options);
-    return secondInfo.leadingSpaces.length > 1;
+    return !hasExtraLeadingSpaces && secondInfo.leadingSpaces.length > 1;
   }
 }
 
@@ -518,8 +520,10 @@ function markAlignedListLegacy(ast, options) {
     const [firstItem, secondItem] = list.children;
 
     const firstInfo = getOrderedListItemInfo(firstItem, options);
+    const hasExtraLeadingSpaces =
+      firstInfo.leadingSpaces.length > 3 && firstItem.children.length === 1;
 
-    if (firstInfo.leadingSpaces.length > 1) {
+    if (firstInfo.leadingSpaces.length > 1 && !hasExtraLeadingSpaces) {
       /**
        * 1.   123
        *
@@ -551,7 +555,7 @@ function markAlignedListLegacy(ast, options) {
        *
        * 1. 123
        */
-      return firstStart % options.tabWidth === 0;
+      return !hasExtraLeadingSpaces && firstStart % options.tabWidth === 0;
     }
 
     const secondStart = getListItemStart(secondItem);
@@ -572,7 +576,7 @@ function markAlignedListLegacy(ast, options) {
        * 11. 123
        * 12. 123
        */
-      return true;
+      return !hasExtraLeadingSpaces;
     }
 
     /**
@@ -587,7 +591,7 @@ function markAlignedListLegacy(ast, options) {
      * 2. 123
      */
     const secondInfo = getOrderedListItemInfo(secondItem, options);
-    return secondInfo.leadingSpaces.length > 1;
+    return !hasExtraLeadingSpaces && secondInfo.leadingSpaces.length > 1;
   }
 }
 
