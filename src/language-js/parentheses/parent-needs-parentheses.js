@@ -224,7 +224,10 @@ function shouldWrapFunctionForExportDefault(path, options, needsParentheses) {
 // Based on babel implementation
 // https://github.com/nicolo-ribaudo/babel/blob/c4b88a4e5005364255f7e964fe324cf7bfdfb019/packages/babel-generator/src/node/index.ts#L111
 function canDecoratorExpressionUnparenthesized(node) {
-  if (node.type === "ChainExpression") {
+  while (
+    node.type === "ChainExpression" ||
+    node.type === "TSInstantiationExpression"
+  ) {
     node = node.expression;
   }
 
