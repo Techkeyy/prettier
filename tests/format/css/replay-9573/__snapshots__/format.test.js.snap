@@ -1,0 +1,20 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`input.css - {"jsxBracketSameLine":false,"printWidth":120,"trailingComma":"es5"} format 1`] = `
+====================================options=====================================
+jsxBracketSameLine: false
+parsers: ["css"]
+printWidth: 120
+trailingComma: "es5"
+                                                                                                       printWidth: 120 |
+=====================================input======================================
+:root {
+  --switch-thumb-box-shadow:                     0px 0.125rem 0.25rem 0px rgba(var(--oj-core-box-shadow-rgb),0.1);
+}
+=====================================output=====================================
+:root {
+  --switch-thumb-box-shadow: 0px 0.125rem 0.25rem 0px rgba(var(--oj-core-box-shadow-rgb), 0.1);
+}
+
+================================================================================
+`;

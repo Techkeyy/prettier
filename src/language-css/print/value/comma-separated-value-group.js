@@ -552,6 +552,16 @@ function printCommaSeparatedValueGroup(path, options, print) {
       continue;
     }
 
+    // Keep a function-like word attached to its parenthesis when the value
+    // parser swallowed it into a preceding number's unit (e.g. after NBSP).
+    if (
+      iNode.type === "value-number" &&
+      isParenGroupNode(iNextNode) &&
+      locEnd(iNode) === locStart(iNextNode.open)
+    ) {
+      continue;
+    }
+
     if (iNode.value === "with" && isParenGroupNode(iNextNode)) {
       parts = [[fill(parts), " "]];
       continue;
