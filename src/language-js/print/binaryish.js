@@ -434,4 +434,8 @@ function isVueFilterSequenceExpression(path, options) {
   );
 }
 
-export { printBinaryishExpression, shouldInlineLogicalExpression };
+export {
+  isVueFilterSequenceExpression,
+  printBinaryishExpression,
+  shouldInlineLogicalExpression,
+};
