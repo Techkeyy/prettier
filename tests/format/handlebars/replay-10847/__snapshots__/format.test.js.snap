@@ -1,0 +1,15 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`input.hbs - {"jsxBracketSameLine":false,"trailingComma":"es5"} format 1`] = `
+====================================options=====================================
+jsxBracketSameLine: false
+parsers: ["glimmer"]
+trailingComma: "es5"
+                                                      printWidth: 80 (default) |
+=====================================input======================================
+{{foo-bar arg=this.foo ~}}
+=====================================output=====================================
+{{foo-bar arg=this.foo ~}}
+
+================================================================================
+`;
