@@ -1,3 +1,4 @@
+import { isVueFilterSequenceExpression } from "../print/binaryish.js";
 import { hasComment } from "../utilities/comments.js";
 import { createTypeCheckFunction } from "../utilities/create-type-check-function.js";
 import { getFunctionParameters } from "../utilities/function-parameters.js";
@@ -167,6 +168,13 @@ function needsParentheses(path, options) {
 
     case "BinaryExpression":
       if (parent.type === "UpdateExpression") {
+        return true;
+      }
+
+      if (
+        node.extra?.parenthesized &&
+        isVueFilterSequenceExpression(path, options)
+      ) {
         return true;
       }
 
