@@ -1,0 +1,18 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`input.md - {"trailingComma":"es5"} format 1`] = `
+====================================options=====================================
+parsers: ["markdown"]
+trailingComma: "es5"
+                                                      printWidth: 80 (default) |
+=====================================input======================================
+1.    Copy the file to your browser build directory
+
+-    Copy the file to your browser build directory
+=====================================output=====================================
+1. Copy the file to your browser build directory
+
+- Copy the file to your browser build directory
+
+================================================================================
+`;
