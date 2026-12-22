@@ -1,0 +1,22 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`input.js - {"useTabs":true} format 1`] = `
+====================================options=====================================
+parsers: ["babel-flow"]
+useTabs: true
+                                                      printWidth: 80 (default) |
+=====================================input======================================
+class ExampleIterator {
+	*[Symbol.iterator]() {
+    	yield [1, 2];
+	}
+}
+=====================================output=====================================
+class ExampleIterator {
+	*[Symbol.iterator]() {
+    	yield [1, 2];
+	}
+}
+
+================================================================================
+`;

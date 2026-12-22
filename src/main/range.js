@@ -1,5 +1,6 @@
 import * as assert from "#universal/assert";
 import { isExportAssignment } from "../language-js/utilities/node-types.js";
+import { getChildren } from "../utilities/ast.js";
 import { childNodesCache } from "./comments/attach.js";
 import getSortedChildNodes from "./utilities/get-sorted-child-nodes.js";
 
@@ -276,10 +277,81 @@ function calculateRange(text, opts, ast) {
   }
 
   const { locStart, locEnd } = locFunctions;
-  return [
-    Math.min(locStart(startNode), locStart(endNode)),
-    Math.max(locEnd(startNode), locEnd(endNode)),
-  ];
+  const rangeStart = Math.min(locStart(startNode), locStart(endNode));
+  const rangeEnd = Math.max(locEnd(startNode), locEnd(endNode));
+
+  const rangeContext = getRangeContext(
+    ast,
+    rangeStart,
+    rangeEnd,
+    opts,
+    locFunctions,
+  );
+
+  return [rangeStart, rangeEnd, rangeContext];
+}
+
+function getAncestorsAtOffset(
+  node,
+  offset,
+  { locStart, locEnd },
+  getVisitorKeys,
+  ancestors = [],
+) {
+  const nextAncestors = [...ancestors, node];
+  for (const child of getChildren(node, { getVisitorKeys })) {
+    if (locStart(child) <= offset && offset <= locEnd(child)) {
+      return getAncestorsAtOffset(
+        child,
+        offset,
+        { locStart, locEnd },
+        getVisitorKeys,
+        nextAncestors,
+      );
+    }
+  }
+  return nextAncestors;
+}
+
+function isFunctionNode(node) {
+  return (
+    typeof node.generator === "boolean" ||
+    typeof node.async === "boolean" ||
+    node.type === "ArrowFunctionExpression" ||
+    node.type === "TSDeclareFunction" ||
+    node.type === "TSDeclareMethod" ||
+    node.type === "ObjectMethod" ||
+    node.type === "ClassMethod" ||
+    node.type === "ClassPrivateMethod"
+  );
+}
+
+function getRangeContext(ast, rangeStart, rangeEnd, opts, locFunctions) {
+  const { locStart, locEnd } = locFunctions;
+  const ancestors = getAncestorsAtOffset(
+    ast,
+    rangeStart,
+    locFunctions,
+    opts.getVisitorKeys,
+  );
+  for (let index = ancestors.length - 1; index >= 0; index--) {
+    const node = ancestors[index];
+    if (!isFunctionNode(node)) {
+      continue;
+    }
+    // If the selected function itself is part of the range, its body
+    // already provides the parsing context it needs.
+    if (locStart(node) >= rangeStart || locEnd(node) < rangeEnd) {
+      return;
+    }
+    if (node.generator || node.async) {
+      return {
+        generator: Boolean(node.generator),
+        async: Boolean(node.async),
+      };
+    }
+    return;
+  }
 }
 
 export { calculateRange };
