@@ -1,0 +1,20 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`input.js - {"arrowParens":"avoid","jsxBracketSameLine":false,"trailingComma":"none"} format 1`] = `
+====================================options=====================================
+arrowParens: "avoid"
+jsxBracketSameLine: false
+parsers: ["babel"]
+trailingComma: "none"
+                                                      printWidth: 80 (default) |
+=====================================input======================================
+#!/bin/sh
+":" //; exec /usr/bin/env ts-node --transpile-only "$0" "$@"
+const ten = 10;
+=====================================output=====================================
+#!/bin/sh
+":" //; exec /usr/bin/env ts-node --transpile-only "$0" "$@"
+const ten = 10;
+
+================================================================================
+`;
