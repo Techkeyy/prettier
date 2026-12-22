@@ -41,8 +41,22 @@ function print(path, options, print) {
   switch (node.type) {
     case "Block":
     case "Program":
-    case "Template":
       return group(path.map(print, "body"));
+
+    case "Template": {
+      const body = path.map(print, "body");
+      const lastNode = node.body.findLast(
+        (child) =>
+          !(
+            child.type === "TextNode" &&
+            htmlWhitespace.isWhitespaceOnly(child.chars)
+          ),
+      );
+      if (lastNode?.type === "MustacheStatement" && lastNode.strip?.close) {
+        return [group(body), hardline];
+      }
+      return group(body);
+    }
 
     case "ElementNode": {
       const isWhitespaceSensitive =
@@ -100,12 +114,20 @@ function print(path, options, print) {
     case "ElementModifierStatement":
       return group(["{{", printPathAndParams(path, print), "}}"]);
 
-    case "MustacheStatement":
+    case "MustacheStatement": {
+      const closingStripOffset = locEnd(node) - (node.trusting ? 5 : 4);
+      const spaceBeforeClosingStrip =
+        node.strip?.close &&
+        /\s/.test(options.originalText.charAt(closingStripOffset))
+          ? " "
+          : "";
       return group([
         printOpeningMustache(node),
         printPathAndParams(path, print),
+        spaceBeforeClosingStrip,
         printClosingMustache(node),
       ]);
+    }
 
     case "SubExpression":
       return group([
