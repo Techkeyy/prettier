@@ -1,0 +1,8 @@
+.test {
+  --data: {
+    nested: {
+      value: red;
+    };
+    another: blue;
+  };
+}
