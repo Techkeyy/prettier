@@ -218,7 +218,8 @@ function splitTextIntoSentences(ast) {
       return {
         type: "text",
         position: node.position,
-        value: text,
+        // Strip source indentation around line breaks, the printer adds its own.
+        value: text.replace(/[ \t]*\n[ \t]*/g, "\n"),
       };
     }
 
