@@ -279,14 +279,6 @@ function needsParentheses(path, options) {
             return true;
           }
 
-          if (
-            parentPrecedence < precedence &&
-            operator === "%" &&
-            (parentOperator === "+" || parentOperator === "-")
-          ) {
-            return true;
-          }
-
           // Add parenthesis when working with bitwise operators
           // It's not strictly needed but helps with code understanding
           if (isBitwiseOperator(parentOperator)) {
