@@ -1,0 +1,37 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`input.js - {"jsxBracketSameLine":false,"trailingComma":"es5"} format 1`] = `
+====================================options=====================================
+jsxBracketSameLine: false
+parsers: ["babel"]
+trailingComma: "es5"
+                                                      printWidth: 80 (default) |
+=====================================input======================================
+if (veryFirstCondition ||
+   (guardCondition1 &&
+   guardCondition2 &&
+   guardCondition3 &&
+   !(negativeTestCondition1 &&
+    looooooooooongNegativeTestCondition &&
+    negativeCondition3)) // <===
+) {
+  doSOmething()
+}
+=====================================output=====================================
+if (
+  veryFirstCondition ||
+  (guardCondition1 &&
+    guardCondition2 &&
+    guardCondition3 &&
+    !(
+      negativeTestCondition1 &&
+      looooooooooongNegativeTestCondition &&
+      negativeCondition3
+    )
+  ) // <===
+) {
+  doSOmething();
+}
+
+================================================================================
+`;
