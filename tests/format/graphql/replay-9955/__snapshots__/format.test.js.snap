@@ -1,0 +1,25 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`input.graphql - {"jsxBracketSameLine":false,"trailingComma":"es5"} format 1`] = `
+====================================options=====================================
+jsxBracketSameLine: false
+parsers: ["graphql"]
+trailingComma: "es5"
+                                                      printWidth: 80 (default) |
+=====================================input======================================
+{
+  a
+  # comment
+  {
+    b
+  }
+}
+=====================================output=====================================
+{
+  a { # comment
+    b
+  }
+}
+
+================================================================================
+`;

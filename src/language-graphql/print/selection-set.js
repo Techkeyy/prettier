@@ -14,9 +14,28 @@ function printSelectionSet(path, options, print) {
   const parts = ["{"];
 
   if (node.selections.length > 0) {
+    const danglingComments = node.comments?.filter(
+      (comment) => !comment.leading && !comment.trailing,
+    );
+    const firstDanglingComment = danglingComments?.[0];
+
+    if (firstDanglingComment) {
+      parts.push(
+        " ",
+        printDanglingComments(path, options, {
+          filter: (comment) => comment === firstDanglingComment,
+        }),
+      );
+    }
+
+    const remainingDanglingComments = printDanglingComments(path, options, {
+      filter: (comment) => comment !== firstDanglingComment,
+    });
+
     parts.push(
       indent([
         hardline,
+        remainingDanglingComments ? [remainingDanglingComments, hardline] : "",
         join(hardline, printSequence(path, options, print, "selections")),
       ]),
       hardline,
