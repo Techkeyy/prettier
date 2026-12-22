@@ -24,10 +24,14 @@ const createObjectTypePrinter =
       );
     }
 
-    parts.push(
-      printDirectives(path, print),
-      printBody(path, options, print, bodyProperty),
-    );
+    if (node[bodyProperty]) {
+      parts.push(
+        group([printDirectives(path, print), line]),
+        printBody(path, options, print, bodyProperty),
+      );
+    } else {
+      parts.push(printDirectives(path, print));
+    }
 
     return parts;
   };

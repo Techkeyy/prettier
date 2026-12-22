@@ -925,7 +925,8 @@ interface Vehicle {
 =====================================output=====================================
 schema
   @core(feature: "https://specs.apollo.dev/core/v0.1")
-  @core(feature: "https://specs.apollo.dev/join/v0.1") {
+  @core(feature: "https://specs.apollo.dev/join/v0.1")
+{
   query: Query
   mutation: Mutation
 }
@@ -958,7 +959,8 @@ type Book implements Product
   @join__type(graph: BOOKS, key: "isbn")
   @join__type(graph: INVENTORY, key: "isbn")
   @join__type(graph: PRODUCT, key: "isbn")
-  @join__type(graph: REVIEWS, key: "isbn") {
+  @join__type(graph: REVIEWS, key: "isbn")
+{
   isbn: String! @join__field(graph: BOOKS)
   title: String @join__field(graph: BOOKS)
   year: Int @join__field(graph: BOOKS)
@@ -982,7 +984,8 @@ union Brand = Ikea | Amazon
 type Car implements Vehicle
   @join__owner(graph: PRODUCT)
   @join__type(graph: PRODUCT, key: "id")
-  @join__type(graph: REVIEWS, key: "id") {
+  @join__type(graph: REVIEWS, key: "id")
+{
   id: String! @join__field(graph: PRODUCT)
   description: String @join__field(graph: PRODUCT)
   price: String @join__field(graph: PRODUCT)
@@ -999,7 +1002,8 @@ type Furniture implements Product
   @join__type(graph: PRODUCT, key: "upc")
   @join__type(graph: PRODUCT, key: "sku")
   @join__type(graph: INVENTORY, key: "sku")
-  @join__type(graph: REVIEWS, key: "upc") {
+  @join__type(graph: REVIEWS, key: "upc")
+{
   upc: String! @join__field(graph: PRODUCT)
   sku: String! @join__field(graph: PRODUCT)
   name: String @join__field(graph: PRODUCT)
@@ -1044,7 +1048,8 @@ type KeyValue {
 type Library
   @join__owner(graph: BOOKS)
   @join__type(graph: BOOKS, key: "id")
-  @join__type(graph: ACCOUNTS, key: "id") {
+  @join__type(graph: ACCOUNTS, key: "id")
+{
   id: ID! @join__field(graph: BOOKS)
   name: String @join__field(graph: BOOKS)
   userAccount(id: ID! = 1): User @join__field(graph: ACCOUNTS, requires: "name")
@@ -1072,7 +1077,8 @@ interface NamedObject {
 
 type PasswordAccount
   @join__owner(graph: ACCOUNTS)
-  @join__type(graph: ACCOUNTS, key: "email") {
+  @join__type(graph: ACCOUNTS, key: "email")
+{
   email: String! @join__field(graph: ACCOUNTS)
 }
 
@@ -1114,9 +1120,8 @@ type Query {
   topReviews(first: Int = 5): [Review] @join__field(graph: REVIEWS)
 }
 
-type Review
-  @join__owner(graph: REVIEWS)
-  @join__type(graph: REVIEWS, key: "id") {
+type Review @join__owner(graph: REVIEWS) @join__type(graph: REVIEWS, key: "id")
+{
   id: ID! @join__field(graph: REVIEWS)
   body(format: Boolean = false): String @join__field(graph: REVIEWS)
   author: User @join__field(graph: REVIEWS, provides: "username")
@@ -1126,7 +1131,8 @@ type Review
 
 type SMSAccount
   @join__owner(graph: ACCOUNTS)
-  @join__type(graph: ACCOUNTS, key: "number") {
+  @join__type(graph: ACCOUNTS, key: "number")
+{
   number: String @join__field(graph: ACCOUNTS)
 }
 
@@ -1153,7 +1159,8 @@ type User
   @join__type(graph: ACCOUNTS, key: "username name{first last}")
   @join__type(graph: INVENTORY, key: "id")
   @join__type(graph: PRODUCT, key: "id")
-  @join__type(graph: REVIEWS, key: "id") {
+  @join__type(graph: REVIEWS, key: "id")
+{
   id: ID! @join__field(graph: ACCOUNTS)
   name: Name @join__field(graph: ACCOUNTS)
   username: String @join__field(graph: ACCOUNTS)
@@ -1179,7 +1186,8 @@ type UserMetadata {
 type Van implements Vehicle
   @join__owner(graph: PRODUCT)
   @join__type(graph: PRODUCT, key: "id")
-  @join__type(graph: REVIEWS, key: "id") {
+  @join__type(graph: REVIEWS, key: "id")
+{
   id: String! @join__field(graph: PRODUCT)
   description: String @join__field(graph: PRODUCT)
   price: String @join__field(graph: PRODUCT)
