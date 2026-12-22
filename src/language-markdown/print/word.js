@@ -2,6 +2,7 @@ import { PUNCTUATION_REGEXP } from "../constants.evaluate.js";
 import { isAutolink, isNewLine } from "../utilities.js";
 
 const fakeSetextHeaderRegex = /^(?:=+|-+)$/;
+const LINE_TERMINATORS = new Set(["\n", "\r", "\u2028", "\u2029"]);
 
 /**
  * @import AstPath from "../../common/ast-path.js"
@@ -45,30 +46,78 @@ function printWord(path, options) {
   }
 
   // escape internal `*` or `_` that can open or close emphasis/strong
-  text = text.replaceAll(
-    // The following character is only looked ahead at, so it can still be the
-    // preceding character of the next delimiter run, e.g. `a__b__c`
-    /(\\+|^|.)(\*+|_+)(?=($|.))/g,
-    (match, preceding, delimiterRun, following) => {
-      if (
-        [...preceding].every((c) => c === "\\") &&
-        preceding.length % 2 === 1
-      ) {
-        // already escaped
-        return match;
+  let result = "";
+  let cursor = 0;
+  for (let index = 0; index < text.length;) {
+    let preceding;
+    let delimiterStart;
+    if (text[index] === "\\") {
+      let end = index + 1;
+      while (text[end] === "\\") {
+        end++;
       }
-      if (
-        canOpenOrCloseStrongOrEmphasis(
-          preceding.at(-1) || path.previous?.value.at(-1),
-          delimiterRun,
-          following[0] || path.next?.value[0],
-        )
-      ) {
-        return `${preceding}\\${delimiterRun}`;
+      if (end < text.length && (text[end] === "*" || text[end] === "_")) {
+        preceding = text.slice(index, end);
+        delimiterStart = end;
+      } else {
+        index = end;
+        continue;
       }
-      return match;
-    },
-  );
+    } else if (LINE_TERMINATORS.has(text[index])) {
+      index++;
+      continue;
+    } else if (index === 0 && (text[0] === "*" || text[0] === "_")) {
+      preceding = "";
+      delimiterStart = 0;
+    } else if (
+      index + 1 < text.length &&
+      (text[index + 1] === "*" || text[index + 1] === "_")
+    ) {
+      preceding = text[index];
+      delimiterStart = index + 1;
+    } else {
+      index++;
+      continue;
+    }
+
+    const delimiterChar = text[delimiterStart];
+    let delimiterEnd = delimiterStart + 1;
+    while (text[delimiterEnd] === delimiterChar) {
+      delimiterEnd++;
+    }
+    if (
+      delimiterEnd < text.length &&
+      LINE_TERMINATORS.has(text[delimiterEnd])
+    ) {
+      if (delimiterEnd === delimiterStart + 1) {
+        index++;
+        continue;
+      }
+      delimiterEnd--;
+    }
+
+    const delimiterRun = text.slice(delimiterStart, delimiterEnd);
+    const following = text[delimiterEnd] ?? "";
+    let replacement;
+    if ([...preceding].every((c) => c === "\\") && preceding.length % 2 === 1) {
+      // already escaped
+      replacement = text.slice(index, delimiterEnd);
+    } else if (
+      canOpenOrCloseStrongOrEmphasis(
+        preceding.at(-1) || path.previous?.value.at(-1),
+        delimiterRun,
+        following || path.next?.value[0],
+      )
+    ) {
+      replacement = `${preceding}\\${delimiterRun}`;
+    } else {
+      replacement = text.slice(index, delimiterEnd);
+    }
+    result += text.slice(cursor, index) + replacement;
+    cursor = delimiterEnd;
+    index = delimiterEnd;
+  }
+  text = result + text.slice(cursor);
 
   return text;
 }
