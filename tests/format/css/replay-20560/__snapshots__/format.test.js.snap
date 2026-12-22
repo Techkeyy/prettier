@@ -1,0 +1,27 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`input.css format 1`] = `
+====================================options=====================================
+parsers: ["css"]
+                                                      printWidth: 80 (default) |
+=====================================input======================================
+.test {
+  --data: {
+    nested: {
+      value: red;
+    };
+    another: blue;
+  };
+}
+=====================================output=====================================
+.test {
+  --data: {
+    nested: {
+      value: red;
+    };
+    another: blue;
+  };
+}
+
+================================================================================
+`;
