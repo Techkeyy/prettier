@@ -10,6 +10,10 @@ import {
 } from "../../document/index.js";
 import { printComments } from "../../main/comments/print.js";
 import getNextNonSpaceNonCommentCharacterIndex from "../../utilities/get-next-non-space-non-comment-character-index.js";
+import {
+  getCallArguments,
+  iterateCallArgumentsPath,
+} from "../utilities/call-arguments.js";
 import isNextLineEmptyAfterIndex from "../../utilities/is-next-line-empty.js";
 import { locEnd } from "../location/index.js";
 import needsParentheses from "../parentheses/needs-parentheses.js";
@@ -18,6 +22,7 @@ import { isLongCurriedCallExpression } from "../utilities/is-long-curried-call-e
 import { isMemberish } from "../utilities/is-memberish.js";
 import { isNextLineEmpty } from "../utilities/is-next-line-empty.js";
 import { isSimpleCallArgument } from "../utilities/is-simple-call-argument.js";
+import { isTemplateOnItsOwnLine } from "../utilities/is-template-on-its-own-line.js";
 import {
   isCallExpression,
   isFunctionOrArrowExpression,
@@ -52,6 +57,23 @@ import { printOptionalToken } from "./miscellaneous.js";
 - `OptionalMemberExpression`
 */
 function printMemberChain(path, options, print) {
+  function printCallArgumentsForMemberChain(path) {
+    const args = getCallArguments(path.node);
+    if (
+      args.length === 1 &&
+      isTemplateOnItsOwnLine(args[0], options.originalText)
+    ) {
+      let printedArg;
+      iterateCallArgumentsPath(path, () => {
+        printedArg = print();
+      });
+      if (!printedArg.label?.embed) {
+        return ["(", printedArg, ")"];
+      }
+    }
+    return printCallArguments(path, options, print);
+  }
+
   const isExpressionStatement =
     (path.parent.type === "ChainExpression" ? path.grandparent : path.parent)
       .type === "ExpressionStatement";
@@ -106,7 +128,7 @@ function printMemberChain(path, options, print) {
             [
               printOptionalToken(path),
               print("typeArguments"),
-              printCallArguments(path, options, print),
+              printCallArgumentsForMemberChain(path),
             ],
             options,
           ),
@@ -153,7 +175,7 @@ function printMemberChain(path, options, print) {
     printed: [
       printOptionalToken(path),
       print("typeArguments"),
-      printCallArguments(path, options, print),
+      printCallArgumentsForMemberChain(path),
     ],
   });
 
