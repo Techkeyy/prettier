@@ -1,0 +1,36 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`input.scss - {"arrowParens":"avoid","ast":false,"doc":false,"jsxBracketSameLine":false,"output2":false} format 1`] = `
+====================================options=====================================
+arrowParens: "avoid"
+ast: false
+doc: false
+jsxBracketSameLine: false
+output2: false
+parsers: ["scss"]
+                                                      printWidth: 80 (default) |
+=====================================input======================================
+$my-colors: (
+  'red',
+  'blue',
+  'green',
+  'pink',
+  'orange',
+  'purple',
+  'magenta',
+  'puce',
+);
+=====================================output=====================================
+$my-colors: (
+  "red",
+  "blue",
+  "green",
+  "pink",
+  "orange",
+  "purple",
+  "magenta",
+  "puce",
+);
+
+================================================================================
+`;

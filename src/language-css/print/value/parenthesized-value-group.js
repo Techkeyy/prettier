@@ -68,7 +68,20 @@ function printTrailingComma(path, options) {
       path.node.groups.every((group) => group.type === "value-comment")
     ) &&
     shouldPrintTrailingComma(options) &&
-    path.callParent(() => isSCSSMapItemNode(path, options))
+    path.callParent(
+      () =>
+        isSCSSMapItemNode(path, options) ||
+        (options.parser === "scss" &&
+          path.node.type === "value-paren_group" &&
+          path.node.open &&
+          path.node.close &&
+          path.node.groups.length > 1 &&
+          path.node.groups.at(-1).type !== "value-paren_group" &&
+          path.parent?.type === "value-value" &&
+          path.findAncestor((node) => node.type === "css-decl")?.prop?.startsWith(
+            "$",
+          )),
+    )
   ) {
     return ifBreak(",");
   }
