@@ -398,7 +398,16 @@ function printTernary(path, options, print, args) {
         : shouldExtraIndent || (isTSConditional && isInTest)
           ? group([
               indent([softline, parts]),
-              breakTSClosingParen ? softline : "",
+              breakTSClosingParen
+                ? softline
+                : breakClosingParen && shouldGroupTestAndConsequent
+                  ? ifBreak(
+                      ifBreak("", softline, {
+                        groupId: testAndConsequentId,
+                      }),
+                      "",
+                    )
+                  : "",
             ])
           : parent === firstNonConditionalParent
             ? group(parts)

@@ -1,0 +1,19 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`input.js - {"experimentalTernaries":true,"printWidth":72} format 1`] = `
+====================================options=====================================
+experimentalTernaries: true
+parsers: ["babel"]
+printWidth: 72
+                                                        printWidth: 72 |
+=====================================input======================================
+const hexColor = (
+  rawColor.startsWith("#") ? rawColor : \`#\${rawColor}\`
+).toLowerCase();
+=====================================output=====================================
+const hexColor = (
+  rawColor.startsWith("#") ? rawColor : \`#\${rawColor}\`
+).toLowerCase();
+
+================================================================================
+`;
