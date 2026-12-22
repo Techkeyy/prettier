@@ -100,7 +100,14 @@ function shouldPrePrintDoubleHardline(path, options) {
   }
 
   const isSequence = previous.type === node.type;
-  const isSiblingNode = isSequence && SIBLING_NODE_TYPES.has(node.type);
+  const isSiblingNode =
+    isSequence &&
+    SIBLING_NODE_TYPES.has(node.type) &&
+    !(
+      node.type === "definition" &&
+      options.proseWrap === "preserve" &&
+      previous.position.end.line + 1 < node.position.start.line
+    );
   let isInTightListItem;
   if (options.parser === "mdx") {
     isInTightListItem =
