@@ -115,6 +115,8 @@ function printJsxElementInternal(path, options, print) {
     containsMultipleExpressions;
 
   const isMdxBlock = path.parent.rootMarker === "mdx";
+  const isMdx =
+    !isMdxBlock && path.hasAncestor((node) => node.rootMarker === "mdx");
 
   const rawJsxWhitespace = options.singleQuote ? "{' '}" : '{" "}';
   const whitespace = isMdxBlock
@@ -129,6 +131,7 @@ function printJsxElementInternal(path, options, print) {
     print,
     whitespace,
     isFacebookTranslationTag,
+    isMdx,
   );
 
   const containsText = node.children.some((child) =>
@@ -314,6 +317,7 @@ function printJsxChildren(
   print,
   whitespace,
   isFacebookTranslationTag,
+  isMdx,
 ) {
   /** @type {Doc} */
   let prevPart = "";
@@ -376,7 +380,13 @@ function printJsxChildren(
 
         for (const [i, word] of words.entries()) {
           if (i % 2 === 1) {
-            pushLine(line);
+            if (!isMdx || options.proseWrap === "always") {
+              pushLine(line);
+            } else if (options.proseWrap === "preserve" && /\n/.test(word)) {
+              pushLine(hardline);
+            } else {
+              push(" ");
+            }
           } else {
             push(word);
           }

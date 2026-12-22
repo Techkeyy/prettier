@@ -1,0 +1,33 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`input.mdx - {"trailingComma":"es5"} format 1`] = `
+====================================options=====================================
+parsers: ["mdx"]
+trailingComma: "es5"
+                                                      printWidth: 80 (default) |
+=====================================input======================================
+Lorem ipsum odor amet, consectetuer adipiscing elit. Ad urna torquent augue sagittis quis dis; himenaeos metus habitasse.
+
+<WrapComponent>
+  Lorem ipsum odor amet, consectetuer adipiscing elit. Ad urna torquent augue sagittis quis dis; himenaeos metus habitasse.
+</WrapComponent>
+
+<WrapComponent>
+  Lorem ipsum odor amet, consectetuer adipiscing elit. Ad urna torquent augue sagittis quis dis; himenaeos metus habitasse.
+
+</WrapComponent>
+
+=====================================output=====================================
+Lorem ipsum odor amet, consectetuer adipiscing elit. Ad urna torquent augue sagittis quis dis; himenaeos metus habitasse.
+
+<WrapComponent>
+  Lorem ipsum odor amet, consectetuer adipiscing elit. Ad urna torquent augue sagittis quis dis; himenaeos metus habitasse.
+</WrapComponent>
+
+<WrapComponent>
+  Lorem ipsum odor amet, consectetuer adipiscing elit. Ad urna torquent augue sagittis quis dis; himenaeos metus habitasse.
+
+</WrapComponent>
+
+================================================================================
+`;
